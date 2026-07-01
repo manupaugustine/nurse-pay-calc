@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pay Calculator — QH Nurse</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pay Calc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0E7490">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22QH%20Nurse%20Pay%20Calculator%22%2C%22short_name%22%3A%22Pay%20Calc%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3F0EA%22%2C%22theme_color%22%3A%220E7490%22%7D">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --teal: #0E7490; --teal-bg: #E0F5FA; --teal-bd: #7EC8D8; --teal-dk: #0C5F72;
+      --amber: #92540A; --amber-bg: #FEF4E2; --amber-bd: #F5CA70; --amber-dk: #7A4307;
+      --indigo: #4338CA; --indigo-bg: #EEF2FF; --indigo-bd: #A5B4FC; --indigo-dk: #3730A3;
+      --rose: #BE185D; --rose-bg: #FDF2F8; --rose-bd: #F9A8D4; --rose-dk: #9D174D;
+      --emerald: #047857; --emerald-bg: #ECFDF5; --emerald-bd: #6EE7B7; --emerald-dk: #065F46;
+      --violet: #6D28D9; --violet-bg: #F5F3FF; --violet-bd: #C4B5FD; --violet-dk: #5B21B6;
+      --bg: #F3F0EA; --surface: #FDFCFA; --surface-2: #F5F2EC;
+      --border: #DDD8CF; --border-strong: #C4BFB4;
+      --text-primary: #1C1917; --text-secondary: #5C5650; --text-muted: #9C9690;
+      --radius: 8px; --stripe: 3px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --teal: #22D3EE; --teal-bg: #0C3B47; --teal-bd: #0E7490; --teal-dk: #67E8F9;
+        --amber: #FCD34D; --amber-bg: #2D1F07; --amber-bd: #92540A; --amber-dk: #FDE68A;
+        --indigo: #818CF8; --indigo-bg: #1E1B4B; --indigo-bd: #4338CA; --indigo-dk: #A5B4FC;
+        --rose: #F472B6; --rose-bg: #3B0D25; --rose-bd: #BE185D; --rose-dk: #F9A8D4;
+        --emerald: #34D399; --emerald-bg: #022C20; --emerald-bd: #047857; --emerald-dk: #6EE7B7;
+        --violet: #A78BFA; --violet-bg: #1E1238; --violet-bd: #6D28D9; --violet-dk: #C4B5FD;
+        --bg: #111010; --surface: #1C1B1A; --surface-2: #242220;
+        --border: #2E2B28; --border-strong: #3D3A36;
+        --text-primary: #F5F2EE; --text-secondary: #A09890; --text-muted: #6C6660;
+      }
+    }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text-primary); font-size: 14px; min-height: 100vh; padding-bottom: calc(var(--safe-bottom) + 2rem); overscroll-behavior: none; }
+
+    /* ── Header ── */
+    .app-header { background: var(--teal); padding: calc(var(--safe-top) + 14px) 1.25rem 14px; position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hdr-brand { flex: 1; min-width: 160px; }
+    .hdr-brand h1 { font-size: 17px; font-weight: 600; color: #fff; }
+    .hdr-brand p { font-size: 11px; color: rgba(255,255,255,.7); margin-top: 1px; }
+    .hdr-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hdr-controls label { font-size: 11px; color: rgba(255,255,255,.7); }
+    input[type="date"] { font-size: 12px; padding: 6px 9px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.15); color: #fff; outline: none; }
+    input[type="date"]:focus { border-color: rgba(255,255,255,.7); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.15); color: #fff; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; }
+    .btn:hover { background: rgba(255,255,255,.25); }
+    .btn svg { width: 14px; height: 14px; }
+
+    /* ── Settings ── */
+    input[type="number"], select { font-family: inherit; font-size: 13px; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 7px 9px; background: var(--surface); color: var(--text-primary); outline: none; }
+    input[type="number"]:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,116,144,.12); }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .settings-panel { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem; display: none; }
+    .settings-panel.open { display: block; }
+    .settings-panel h2 { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .875rem; }
+    .s-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .875rem; }
+    .s-item label { display: block; font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+    .pfx-wrap { display: flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .pfx-wrap:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,116,144,.12); }
+    .pfx-wrap .pfx { padding: 0 9px; font-size: 11px; color: var(--text-muted); background: var(--surface-2); border-right: 1px solid var(--border); white-space: nowrap; line-height: 36px; }
+    .pfx-wrap input { border: none; background: transparent; color: var(--text-primary); padding: 0 9px; width: 100%; min-width: 0; box-shadow: none; }
+
+    /* ── Layout ── */
+    .app-body { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    .main-layout { display: grid; grid-template-columns: 1fr 240px; gap: 1.125rem; align-items: start; }
+    @media (max-width: 680px) { .main-layout { grid-template-columns: 1fr; } }
+
+    /* ── Grid card ── */
+    .grid-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .col-hdr { display: grid; grid-template-columns: var(--stripe) 34px 50px 1fr 50px 50px 76px; gap: 4px; padding: 8px 14px 8px 0; background: var(--surface-2); border-bottom: 1px solid var(--border); align-items: center; }
+    .col-hdr span { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; padding-left: 4px; }
+    .col-hdr .rh { text-align: right; }
+    .ot-col { text-align: right; color: var(--amber) !important; }
+    .week-label { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 7px 14px 4px calc(var(--stripe) + 14px); background: var(--surface-2); border-top: 1px solid var(--border); text-transform: uppercase; letter-spacing: .05em; }
+    .day-row { display: grid; grid-template-columns: var(--stripe) 34px 50px 1fr 50px 50px 76px; gap: 4px; align-items: center; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--border); border-left: var(--stripe) solid transparent; }
+    .day-row:last-child { border-bottom: none; }
+    .day-row.is-off { opacity: .4; border-left-color: var(--border); }
+    .day-row.t-day  { border-left-color: var(--teal); }
+    .day-row.t-aft  { border-left-color: var(--amber); }
+    .day-row.t-ngt  { border-left-color: var(--indigo); }
+    .day-row.t-ph   { border-left-color: var(--rose); }
+    .day-row.t-lve  { border-left-color: var(--emerald); }
+    .day-row.t-sick { border-left-color: var(--violet); }
+    .day-row.is-sat { background: rgba(146,84,10,.04); }
+    .day-row.is-sun { background: rgba(190,24,93,.04); }
+    .day-row:not(.is-off):hover { background: var(--surface-2); }
+    .stripe-cell { width: var(--stripe); }
+    .day-name { font-size: 12px; font-weight: 600; color: var(--text-secondary); padding-left: 12px; }
+    .day-name.sat { color: var(--amber); }
+    .day-name.sun { color: var(--rose); }
+    .day-date { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .wk-tag { font-size: 9px; font-weight: 600; display: block; }
+    .shift-btns { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; }
+    .sb { font-size: 10px; padding: 3px 6px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 500; font-family: inherit; transition: all .1s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .sb:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .sb.a-off  { background: var(--surface-2); color: var(--text-muted); }
+    .sb.a-day  { background: var(--teal-bg); color: var(--teal-dk); border-color: var(--teal-bd); }
+    .sb.a-aft  { background: var(--amber-bg); color: var(--amber-dk); border-color: var(--amber-bd); }
+    .sb.a-ngt  { background: var(--indigo-bg); color: var(--indigo-dk); border-color: var(--indigo-bd); }
+    .sb.a-ph   { background: var(--rose-bg); color: var(--rose-dk); border-color: var(--rose-bd); }
+    .sb.a-lve  { background: var(--emerald-bg); color: var(--emerald-dk); border-color: var(--emerald-bd); }
+    .sb.a-sick { background: var(--violet-bg); color: var(--violet-dk); border-color: var(--violet-bd); }
+    .num-inp { width: 100%; text-align: right; font-size: 12px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text-primary); font-family: inherit; }
+    .num-inp:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 2px rgba(14,116,144,.1); }
+    .num-inp:disabled { border-color: transparent; background: transparent; color: var(--text-muted); }
+    .num-inp.ot-inp { border-color: var(--amber-bd); }
+    .num-inp.ot-inp:disabled { border-color: transparent; }
+    .ot-badge { font-size: 9px; color: var(--amber); text-align: right; margin-top: 2px; display: block; }
+    .day-amt { font-size: 12px; font-weight: 600; text-align: right; color: var(--text-primary); }
+    .day-amt.zero { color: var(--text-muted); font-weight: 400; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 14px; background: var(--surface-2); border-top: 1px solid var(--border); }
+    .lg { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .lg-pip { width: 3px; height: 14px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+    .ot-note { font-size: 11px; color: var(--amber-dk); background: var(--amber-bg); border-top: 1px solid var(--amber-bd); padding: 8px 14px; text-align: center; font-weight: 500; }
+
+    /* ── Summary ── */
+    .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: sticky; top: 76px; }
+    .sum-head { background: var(--teal); padding: 11px 16px; }
+    .sum-head h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: rgba(255,255,255,.75); }
+    .sum-body { padding: 12px 16px; }
+    .sum-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-size: 12px; }
+    .sum-row.sub { padding-left: 10px; font-size: 11px; color: var(--text-secondary); }
+    .sum-row.sub .sv { color: var(--text-secondary); }
+    .sum-row.strong { font-weight: 600; }
+    .sum-row.ded .sv { color: var(--rose); }
+    .sum-row.ot-r .sv { color: var(--amber); }
+    .sum-row.sick-r .sv { color: var(--violet); }
+    .sum-div { height: 1px; background: var(--border); margin: 8px 0; }
+    .net-block { margin: 12px 16px 16px; background: var(--emerald-bg); border: 1px solid var(--emerald-bd); border-radius: 10px; padding: 14px; text-align: center; }
+    .net-label { font-size: 10px; font-weight: 600; color: var(--emerald-dk); text-transform: uppercase; letter-spacing: .06em; }
+    .net-amount { font-size: 32px; font-weight: 700; color: var(--emerald-dk); display: block; line-height: 1.2; margin: 4px 0 2px; }
+    .net-hrs { font-size: 10px; color: var(--emerald); }
+    .super-block { padding: 10px 16px 14px; text-align: center; border-top: 1px solid var(--border); }
+    .super-label { font-size: 11px; color: var(--text-muted); }
+    .super-amount { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ── Totals bar ── */
+    .totals-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+    .stat { text-align: center; }
+    .stat-label { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-value { font-size: 19px; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+    .stat-value.teal { color: var(--teal); }
+    .stat-value.rose { color: var(--rose); }
+    .stat-value.emerald { color: var(--emerald); }
+
+    /* ── How-to overlay ── */
+    .how-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: flex-end; justify-content: center; }
+    .how-overlay.open { display: flex; }
+    .how-card { background: var(--surface); border-radius: 20px 20px 0 0; padding: 1.5rem; width: 100%; max-width: 480px; padding-bottom: calc(var(--safe-bottom) + 1.5rem); }
+    .how-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 1rem; }
+    .how-step { display: flex; gap: 12px; margin-bottom: 14px; }
+    .how-num { width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .how-step p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+    .how-step strong { color: var(--text-primary); }
+    .how-close { width: 100%; margin-top: 1rem; padding: 14px; background: var(--teal); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+    /* ── Install banner ── */
+    .install-banner { background: var(--teal-bg); border-bottom: 1px solid var(--teal-bd); padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--teal-dk); }
+    .install-banner.hidden { display: none; }
+    .install-banner span { flex: 1; }
+    .install-banner button { background: var(--teal); border: none; color: #fff; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .install-banner .close-x { background: none; border: none; color: var(--teal); font-size: 18px; padding: 0 4px; cursor: pointer; }
+
+    @media (max-width: 500px) {
+      .app-body { padding: 1rem; }
+      .col-hdr, .day-row { grid-template-columns: var(--stripe) 30px 44px 1fr 44px 44px 64px; gap: 3px; padding-right: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="install-banner hidden" id="installBanner">
+    <span>📲 Add to home screen to use like an app</span>
+    <button onclick="showHowTo()">How?</button>
+    <button class="close-x" onclick="dismissBanner()">×</button>
+  </div>
+
+  <header class="app-header">
+    <div class="hdr-brand">
+      <h1>🩺 Pay Calculator</h1>
+      <p>Queensland Health · Nurse-RN NRG6-1</p>
+    </div>
+    <div class="hdr-controls">
+      <label>Period start</label>
+      <input type="date" id="startDate" value="2026-06-08">
+      <button class="btn" onclick="toggleSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+  </header>
+
+  <div class="settings-panel" id="settingsPanel">
+    <h2>Settings</h2>
+    <div class="s-grid">
+      <div class="s-item"><label>Base hourly rate</label><div class="pfx-wrap"><span class="pfx">$/hr</span><input type="number" id="baseRate" value="61.5539" step="0.0001" min="0"></div></div>
+      <div class="s-item"><label>Laundry allowance /fortnight</label><div class="pfx-wrap"><span class="pfx">$</span><input type="number" id="laundryAllow" value="4.77" step="0.01" min="0"></div></div>
+      <div class="s-item"><label>Salary packaging (pre-tax)</label><div class="pfx-wrap"><span class="pfx">$</span><input type="number" id="remserv" value="354.46" step="0.01" min="0"></div></div>
+      <div class="s-item"><label>Voluntary super sacrifice</label><div class="pfx-wrap"><span class="pfx">$</span><input type="number" id="volSuper" value="356.92" step="0.01" min="0"></div></div>
+      <div class="s-item"><label>Tax scale</label><select id="taxScale"><option value="noTFT" selected>No tax-free threshold</option><option value="TFT">With tax-free threshold</option></select></div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="main-layout">
+      <div class="grid-card">
+        <div class="col-hdr">
+          <span></span><span></span><span>Date</span>
+          <span class="rh">Shift type</span><span class="rh">Hrs</span>
+          <span class="ot-col">OT</span><span class="rh">Amount</span>
+        </div>
+        <div id="shiftGrid"></div>
+        <div class="legend">
+          <span class="lg"><span class="lg-pip" style="background:var(--teal)"></span>Day 8h</span>
+          <span class="lg"><span class="lg-pip" style="background:var(--amber)"></span>Aft 8h +12.5%</span>
+          <span class="lg"><span class="lg-pip" style="background:var(--indigo)"></span>Night 10h +15%</span>
+          <span class="lg"><span class="lg-pip" style="background:var(--rose)"></span>P/H +150%</span>
+          <span class="lg"><span class="lg-pip" style="background:var(--emerald)"></span>Leave</span>
+          <span class="lg"><span class="lg-pip" style="background:var(--violet)"></span>Sick</span>
+          <span class="lg" style="margin-left:4px">· Sat +50% · Sun +100% auto-applied</span>
+        </div>
+        <div class="ot-note">⏱ Overtime — weekday: first 2 hrs ×1.5 then ×2.0 · weekends all ×2.0</div>
+      </div>
+
+      <div class="summary-card">
+        <div class="sum-head"><h2>Fortnight summary</h2></div>
+        <div id="summaryBody"></div>
+      </div>
+    </div>
+
+    <div class="totals-bar" id="totalsBar"></div>
+  </div>
+
+  <div class="how-overlay" id="howOverlay" onclick="closeHowTo(event)">
+    <div class="how-card">
+      <h2>Add to your home screen</h2>
+      <div class="how-step"><div class="how-num">1</div><p><strong>iPhone / iPad:</strong> Open in <strong>Safari</strong> → tap the <strong>Share button</strong> → tap <strong>"Add to Home Screen"</strong></p></div>
+      <div class="how-step"><div class="how-num">2</div><p><strong>Android:</strong> Open in <strong>Chrome</strong> → tap the <strong>three-dot menu ⋮</strong> → tap <strong>"Add to Home screen"</strong></p></div>
+      <div class="how-step"><div class="how-num">3</div><p>The app opens full-screen from your home screen, works offline, and feels like a native app.</p></div>
+      <button class="how-close" onclick="closeHowTo()">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const SHIFT_TYPES=['off','day','aft','ngt','ph','lve','sick'];
+    const SHIFT_LABELS={off:'Off',day:'Day',aft:'Aft',ngt:'Ngt',ph:'P/H',lve:'Lve',sick:'Sick'};
+    const SHIFT_PENALTY={off:0,day:0,aft:0.125,ngt:0.15,ph:1.5,lve:0,sick:0};
+    const DEFAULT_HOURS={off:8,day:8,aft:8,ngt:10,ph:8,lve:8,sick:8};
+    const EMPLOYER_SUPER=0.115;
+
+    const state={
+      shifts:Array(14).fill(null).map(()=>({type:'off',hours:8,ot:0})),
+      settings:{baseRate:61.5539,laundryAllow:4.77,remserv:354.46,volSuper:356.92,noTFT:true}
+    };
+
+    if(!localStorage.getItem('installDismissed'))
+      setTimeout(()=>document.getElementById('installBanner').classList.remove('hidden'),2000);
+
+    function dismissBanner(){document.getElementById('installBanner').classList.add('hidden');localStorage.setItem('installDismissed','1');}
+    function showHowTo(){document.getElementById('howOverlay').classList.add('open');}
+    function closeHowTo(e){if(!e||e.target===document.getElementById('howOverlay'))document.getElementById('howOverlay').classList.remove('open');}
+    function toggleSettings(){document.getElementById('settingsPanel').classList.toggle('open');}
+
+    function getStartDate(){const v=document.getElementById('startDate').value;const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d);}
+    function getDates(){const s=getStartDate();return Array(14).fill(null).map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);return d;});}
+    function dayType(d){const w=d.getDay();return w===0?'sun':w===6?'sat':'wkd';}
+    function wkndBonus(dt){return dt==='sat'?.5:dt==='sun'?1:0;}
+    function calcOT(h,r,dt){const n=parseFloat(h)||0;if(!n)return 0;return(dt==='sat'||dt==='sun')?n*r*2:Math.min(n,2)*r*1.5+Math.max(0,n-2)*r*2;}
+    function calcShift(t,h,r,dt){if(t==='off'||!h)return 0;const b=h*r;return b+b*(SHIFT_PENALTY[t]+wkndBonus(dt));}
+    function calcDay(sh,r,dt){if(sh.type==='off')return 0;if(sh.type==='sick')return(parseFloat(sh.hours)||0)*r;return calcShift(sh.type,parseFloat(sh.hours)||0,r,dt)+calcOT(sh.ot,r,dt);}
+    function fmt(v){return'$'+Math.abs(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+    function fmtD(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
+
+    function calcTax(ft,noTFT){
+      const a=ft*26;if(a<=0)return 0;
+      let t=0;
+      if(noTFT){if(a<=45000)t=a*.16;else if(a<=135000)t=7200+(a-45000)*.30;else if(a<=190000)t=34200+(a-135000)*.37;else t=54550+(a-190000)*.45;}
+      else{if(a<=18200)t=0;else if(a<=45000)t=(a-18200)*.16;else if(a<=135000)t=4288+(a-45000)*.30;else if(a<=190000)t=31288+(a-135000)*.37;else t=51638+(a-190000)*.45;}
+      let l=0;if(a<=37500)l=700;else if(a<=45000)l=700-(a-37500)*.05;else if(a<=66667)l=325;else if(a<=100000)l=Math.max(0,325-(a-66667)*.015);
+      return(Math.max(0,t-l)+a*.02)/26;
+    }
+
+    function calculate(){
+      const s=state.settings,dates=getDates();
+      let ord=0,pen=0,ot=0,lve=0,sick=0,hrs=0,otH=0,sickD=0;
+      state.shifts.forEach((sh,i)=>{
+        if(sh.type==='off')return;
+        const dt=dayType(dates[i]),h=parseFloat(sh.hours)||0,o=parseFloat(sh.ot)||0,b=h*s.baseRate,w=wkndBonus(dt);
+        if(sh.type==='sick'){sick+=b;sickD++;}
+        else if(sh.type==='lve'){hrs+=h;otH+=o;lve+=b;if(w)pen+=b*w;ot+=calcOT(o,s.baseRate,dt);}
+        else{hrs+=h;otH+=o;ord+=b;pen+=b*(SHIFT_PENALTY[sh.type]+w);ot+=calcOT(o,s.baseRate,dt);}
+      });
+      const gross=ord+lve+sick+pen+ot+s.laundryAllow;
+      const tax=calcTax(gross-s.remserv,s.noTFT);
+      const ded=s.remserv+s.volSuper+tax;
+      return{ord,pen,ot,lve,sick,sickD,gross,tax,ded,net:gross-ded,super:(ord+lve+ot)*EMPLOYER_SUPER,hrs,otH};
+    }
+
+    function renderGrid(){
+      const dates=getDates(),s=state.settings;let html='';
+      for(let w=0;w<2;w++){
+        html+=`<div class="week-label">Week ${w+1} · ${fmtD(dates[w*7])} – ${fmtD(dates[w*7+6])}</div>`;
+        for(let d=0;d<7;d++){
+          const i=w*7+d,date=dates[i],dt=dayType(date),sh=state.shifts[i];
+          const isOff=sh.type==='off',isSick=sh.type==='sick';
+          const amt=calcDay(sh,s.baseRate,dt),otAmt=calcOT(sh.ot,s.baseRate,dt),otH=parseFloat(sh.ot)||0;
+          const dnm=['day-name',dt==='sat'?'sat':dt==='sun'?'sun':''].filter(Boolean).join(' ');
+          const rc=['day-row',isOff?'is-off':'t-'+sh.type,dt==='sat'?'is-sat':dt==='sun'?'is-sun':''].filter(Boolean).join(' ');
+          let wkT='';
+          if(dt==='sat')wkT=`<span class="wk-tag" style="color:var(--amber)">+50%</span>`;
+          if(dt==='sun')wkT=`<span class="wk-tag" style="color:var(--rose)">+100%</span>`;
+          const btns=SHIFT_TYPES.map(t=>`<button class="sb${sh.type===t?' a-'+t:''}" onclick="setType(${i},'${t}')">${SHIFT_LABELS[t]}</button>`).join('');
+          const badge=otH>0&&!isOff&&!isSick?`<span class="ot-badge">+${fmt(otAmt)}</span>`:'';
+          html+=`<div class="${rc}">
+            <span class="stripe-cell"></span>
+            <span class="${dnm}">${DAYS[date.getDay()]}</span>
+            <span class="day-date">${fmtD(date)}${wkT}</span>
+            <div class="shift-btns">${btns}</div>
+            <input class="num-inp" type="number" value="${sh.hours}" min="0" max="24" step="0.5" ${isOff?'disabled':''} onchange="setHrs(${i},this.value)">
+            <div><input class="num-inp ot-inp" type="number" value="${sh.ot||0}" min="0" max="16" step="0.5" placeholder="0" ${isOff||isSick?'disabled':''} onchange="setOT(${i},this.value)">${badge}</div>
+            <span class="day-amt${amt===0?' zero':''}">${amt>0?fmt(amt):'—'}</span>
+          </div>`;
+        }
+      }
+      document.getElementById('shiftGrid').innerHTML=html;
+    }
+
+    function renderSummary(){
+      const r=calculate(),s=state.settings,tl=s.noTFT?'no TFT':'with TFT';
+      document.getElementById('summaryBody').innerHTML=`
+        <div class="sum-body">
+          <div class="sum-row strong"><span>Gross pay</span><span class="sv">${fmt(r.gross)}</span></div>
+          <div class="sum-row sub"><span>Ordinary / leave</span><span class="sv">${fmt(r.ord+r.lve)}</span></div>
+          <div class="sum-row sub"><span>Penalties and loadings</span><span class="sv">${fmt(r.pen)}</span></div>
+          ${r.ot>0?`<div class="sum-row sub ot-r"><span>Overtime (${r.otH.toFixed(1)} hrs)</span><span class="sv">${fmt(r.ot)}</span></div>`:''}
+          ${r.sick>0?`<div class="sum-row sub sick-r"><span>Sick leave (${r.sickD} day${r.sickD>1?'s':''})</span><span class="sv">${fmt(r.sick)}</span></div>`:''}
+          <div class="sum-row sub"><span>Laundry allowance</span><span class="sv">${fmt(s.laundryAllow)}</span></div>
+          <div class="sum-div"></div>
+          <div class="sum-row strong"><span>Deductions</span></div>
+          <div class="sum-row sub ded"><span>Salary packaging</span><span class="sv">−${fmt(s.remserv)}</span></div>
+          <div class="sum-row sub ded"><span>Vol. super sacrifice</span><span class="sv">−${fmt(s.volSuper)}</span></div>
+          <div class="sum-row sub ded"><span>Income tax (${tl})</span><span class="sv">−${fmt(r.tax)}</span></div>
+          <div class="sum-div"></div>
+          <div class="sum-row strong ded"><span>Total deductions</span><span class="sv">−${fmt(r.ded)}</span></div>
+        </div>
+        <div class="net-block">
+          <div class="net-label">Take-home pay</div>
+          <span class="net-amount">${fmt(r.net)}</span>
+          <div class="net-hrs">${r.hrs.toFixed(1)} hrs · ${r.otH.toFixed(1)} OT hrs</div>
+        </div>
+        <div class="super-block">
+          <div class="super-label">Employer super (11.5%)</div>
+          <div class="super-amount">${fmt(r.super)} → QSuper</div>
+        </div>`;
+      document.getElementById('totalsBar').innerHTML=`
+        <div class="stat"><div class="stat-label">Gross pay</div><div class="stat-value teal">${fmt(r.gross)}</div></div>
+        <div class="stat"><div class="stat-label">Deductions</div><div class="stat-value rose">−${fmt(r.ded)}</div></div>
+        <div class="stat"><div class="stat-label">Take-home</div><div class="stat-value emerald">${fmt(r.net)}</div></div>
+        <div class="stat"><div class="stat-label">Hours</div><div class="stat-value">${r.hrs.toFixed(1)} + ${r.otH.toFixed(1)} OT</div></div>
+        <div class="stat"><div class="stat-label">Employer super</div><div class="stat-value">${fmt(r.super)}</div></div>`;
+    }
+
+    function render(){renderGrid();renderSummary();}
+    function setType(i,t){state.shifts[i].type=t;state.shifts[i].hours=DEFAULT_HOURS[t];if(t==='off'||t==='sick')state.shifts[i].ot=0;render();}
+    function setHrs(i,v){state.shifts[i].hours=Math.max(0,Math.min(24,parseFloat(v)||0));render();}
+    function setOT(i,v){state.shifts[i].ot=Math.max(0,Math.min(16,parseFloat(v)||0));render();}
+    function syncSettings(){
+      const s=state.settings;
+      s.baseRate=parseFloat(document.getElementById('baseRate').value)||61.5539;
+      s.laundryAllow=parseFloat(document.getElementById('laundryAllow').value)||0;
+      s.remserv=parseFloat(document.getElementById('remserv').value)||0;
+      s.volSuper=parseFloat(document.getElementById('volSuper').value)||0;
+      s.noTFT=document.getElementById('taxScale').value==='noTFT';
+      render();
+    }
+    document.querySelectorAll('.settings-panel input,.settings-panel select').forEach(el=>{
+      el.addEventListener('change',syncSettings);el.addEventListener('input',syncSettings);
+    });
+    document.getElementById('startDate').addEventListener('change',render);
+    render();
+  </script>
+</body>
+</html>
